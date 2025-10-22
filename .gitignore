@@ -1,0 +1,9 @@
+target/
+.mvn/
+**/logs/
+*.log
+*.class
+*.iml
+.idea/
+out/
+.DS_Store

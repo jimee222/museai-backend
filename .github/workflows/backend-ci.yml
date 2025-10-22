@@ -1,0 +1,30 @@
+name: Backend CI
+on:
+  push: { branches: [dev, qa, main] }
+  pull_request: { branches: [qa, main] }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('pom.xml') != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build & test
+        run: |
+          mvn -B -DskipTests=false clean test
+          mvn -B -DskipTests=false package
+      - name: Publish JUnit report
+        if: always()
+        uses: mikepenz/action-junit-report@v4
+        with:
+          report_paths: '**/target/surefire-reports/*.xml'
+      - name: Upload artifact (jar)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: museai-backend-jar
+          path: '**/target/*.jar'
